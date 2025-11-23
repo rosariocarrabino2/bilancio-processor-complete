@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risultati - Bilancio Processor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Bilancio Processor</h1>
+            <p class="subtitle">Risultati Elaborazione</p>
+        </header>
+
+        <main>
+            <div class="result-section">
+                <div class="result-header">
+                    {% if data.validation.quadrato %}
+                        <div class="success-icon">✅</div>
+                        <h2>Bilancio Quadrato!</h2>
+                    {% else %}
+                        <div class="warning-icon">⚠️</div>
+                        <h2>Attenzione: Bilancio Non Quadrato</h2>
+                    {% endif %}
+                </div>
+
+                <div class="info-box">
+                    <div class="info-item">
+                        <span class="info-label">Formato Rilevato:</span>
+                        <span class="info-value">{{ data.formato }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Conti Estratti:</span>
+                        <span class="info-value">{{ data.validation.totale_conti }}</span>
+                    </div>
+                </div>
+
+                <div class="validation-details">
+                    <h3>Verifica Matematica</h3>
+                    
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Sezione</th>
+                                <th>Importo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Stato Patrimoniale</strong></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td class="indent">Utile SP</td>
+                                <td class="amount">€ {{ "{:,.2f}".format(data.validation.utile_sp) }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Conto Economico</strong></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td class="indent">Utile CE</td>
+                                <td class="amount">€ {{ "{:,.2f}".format(data.validation.utile_ce) }}</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td><strong>Differenza</strong></td>
+                                <td class="amount {% if data.validation.differenza < 1 %}success{% else %}error{% endif %}">
+                                    € {{ "{:,.2f}".format(data.validation.differenza) }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="download-section">
+                    <a href="{{ url_for('download_file', filename=data.output_file) }}" class="btn-download">
+                        <span>📥</span> Scarica Excel
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn-secondary">
+                        <span>🔄</span> Nuovo Bilancino
+                    </a>
+                </div>
+
+                {% if data.validation.differenza >= 1 %}
+                <div class="alert alert-warning">
+                    <strong>Nota:</strong> Il bilancio presenta una differenza di €{{ "{:,.2f}".format(data.validation.differenza) }}.
+                    Verifica i dati nel file Excel scaricato.
+                </div>
+                {% endif %}
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2024 Bilancio Processor | Made with ❤️ for Italian Accounting</p>
+        </footer>
+    </div>
+</body>
+</html>
